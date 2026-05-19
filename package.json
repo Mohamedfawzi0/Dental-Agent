@@ -1,0 +1,30 @@
+{
+  "name": "dental-receptionist",
+  "version": "1.0.0",
+  "description": "AI Receptionist for a Dental Clinic - handles patient inquiries and appointment bookings",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "dental",
+    "ai",
+    "receptionist",
+    "chatbot"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@supabase/supabase-js": "^2.105.4",
+    "axios": "^1.16.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "googleapis": "^171.4.0",
+    "groq-sdk": "^1.2.0",
+    "nodemailer": "^8.0.7",
+    "uuid": "^14.0.0"
+  }
+}

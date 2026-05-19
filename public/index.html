@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ClearSmile Dental Clinic - AI Booking Assistant.">
+    <title>ClearSmile Dental Clinic | AI Booking Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <!-- Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Lottie -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+    <!-- HTML2Canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Floating Background Elements -->
+    <div class="bg-decoration">
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+        <div class="bg-circle bg-circle-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="clinic-logo" id="clinic-logo">
+                    <i class='bx bxs-smile'></i>
+                </div>
+                <div class="clinic-info">
+                    <h2>ClearSmile</h2>
+                    <span class="clinic-subtitle">Dental Clinic</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-section-title">Quick Actions</span>
+                    <button class="nav-btn active" id="btn-new-chat" data-action="new-chat">
+                        <i class='bx bx-message-add'></i>
+                        <span>New Chat</span>
+                    </button>
+                    <button class="nav-btn" id="btn-book-appointment" data-action="book">
+                        <i class='bx bx-calendar-plus'></i>
+                        <span>Book Appointment</span>
+                    </button>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">Settings</span>
+                    <button class="nav-btn" id="theme-toggle">
+                        <i class='bx bx-moon'></i>
+                        <span>Dark Mode</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="doctor-badge">
+                    <span>Dr. Mohamed Fawzi Clinic</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <button class="menu-toggle" id="menu-toggle">
+                    <i class='bx bx-menu'></i>
+                </button>
+                <div class="top-bar-info">
+                    <div class="assistant-avatar-small" id="top-bar-avatar">
+                        <img src="bot-avatar.png" alt="ClearSmile AI" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">
+                    </div>
+                    <div>
+                        <h3>ClearSmile AI</h3>
+                        <span class="status-indicator">
+                            <span class="status-dot"></span>
+                            Online & ready
+                        </span>
+                    </div>
+                </div>
+                <div class="top-bar-actions">
+                    <button class="icon-btn" id="btn-clear-chat" title="Clear Chat">
+                        <i class='bx bx-trash-alt'></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Chat Messages -->
+            <div class="chat-area" id="chat-area">
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Welcome Screen -->
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <div class="input-container">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="message-input" 
+                            placeholder="Type your message here..."
+                            rows="1"
+                            maxlength="1000"
+                        ></textarea>
+                        <button class="send-btn" id="send-btn" disabled>
+                            <i class='bx bx-send'></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Premium Ticket Modal -->
+    <div class="modal-overlay" id="booking-modal">
+        <div class="ticket-content">
+            <div class="ticket-header">
+                <div class="ticket-logo">
+                    <i class='bx bxs-smile'></i> ClearSmile
+                </div>
+                <div class="ticket-badge">CONFIRMED</div>
+            </div>
+            <div class="ticket-body">
+                <div class="ticket-title">Dental Appointment</div>
+                <div class="ticket-details" id="booking-details">
+                    <!-- details injected via js -->
+                </div>
+            </div>
+            <div class="ticket-divider"></div>
+            <div class="ticket-footer">
+                <div class="qr-placeholder">
+                    <i class='bx bx-qr-scan'></i>
+                </div>
+                <div class="ticket-actions">
+                    <button class="btn-modal-action" id="btn-download-ticket" title="Download Ticket">
+                        <i class='bx bx-download'></i>
+                    </button>
+                    <button class="btn-modal-close" id="modal-close-btn">
+                        Done
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
