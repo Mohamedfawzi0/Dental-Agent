@@ -276,17 +276,26 @@ app.get('/api/admin/schedule', requireAuth, async (req, res) => {
   }
 });
 
+// Health check (Railway / uptime monitors)
+app.get('/health', (req, res) => {
+  res.status(200).json({ ok: true });
+});
+
 // =============================================
-// FALLBACK
+// FALLBACK (SPA — patient chat; admin is /admin.html)
 // =============================================
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 const PORT = process.env.PORT || 3000;
-if (process.env.NODE_ENV !== 'production') {
-  app.listen(PORT, () => {
-    console.log(`🦷 Dental Receptionist running at http://localhost:${PORT}`);
+const HOST = '0.0.0.0';
+
+// Standalone server: local dev, Railway, Render, etc.
+// Vercel imports this module without calling listen()
+if (!process.env.VERCEL) {
+  app.listen(PORT, HOST, () => {
+    console.log(`🦷 Dental Receptionist listening on http://${HOST}:${PORT}`);
   });
 }
 
