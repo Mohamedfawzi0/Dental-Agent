@@ -3,7 +3,6 @@ import axios from 'axios';
 import nodemailer from 'nodemailer';
 import { v4 as uuidv4 } from 'uuid';
 
-// Google Calendar Setup
 let calendar, auth;
 if (process.env.GOOGLE_CLIENT_EMAIL && process.env.GOOGLE_PRIVATE_KEY) {
   auth = new google.auth.GoogleAuth({
@@ -19,9 +18,9 @@ if (process.env.GOOGLE_CLIENT_EMAIL && process.env.GOOGLE_PRIVATE_KEY) {
 const googleCalendarId = process.env.GOOGLE_CALENDAR_ID || 'primary';
 
 export async function checkAvailability(date, time) {
-  if (!calendar) return { isAvailable: true }; // Fallback if no calendar configured
+  if (!calendar) return { isAvailable: true }; 
 
-  const startTime = new Date(`${date}T${time}:00+02:00`); // Assuming Egypt Time
+  const startTime = new Date(`${date}T${time}:00+02:00`); 
   const endTime = new Date(startTime.getTime() + 60 * 60 * 1000);
 
   try {
@@ -39,12 +38,12 @@ export async function checkAvailability(date, time) {
       return { isAvailable: true };
     }
 
-    // Find next 3 available slots on the same day
-    const availableSlots = [];
-    let currentCheck = new Date(`${date}T09:00:00+02:00`); // Start checking from 9 AM
-    const endOfDay = new Date(`${date}T20:00:00+02:00`); // End of day 8 PM
     
-    // Fetch all events for the day to find gaps
+    const availableSlots = [];
+    let currentCheck = new Date(`${date}T09:00:00+02:00`); 
+    const endOfDay = new Date(`${date}T20:00:00+02:00`); 
+    
+    
     const dayResponse = await calendar.events.list({
       auth,
       calendarId: googleCalendarId,
@@ -136,9 +135,8 @@ export async function updateCalendarEventStatus(eventId, statusText) {
   }
 }
 
-// Paymob Setup
 const PAYMOB_API_KEY = process.env.PAYMOB_API_KEY;
-const PAYMOB_INTEGRATION_ID = process.env.PAYMOB_INTEGRATION_ID; // Wallet integration ID
+const PAYMOB_INTEGRATION_ID = process.env.PAYMOB_INTEGRATION_ID; 
 
 export async function generatePaymentLink(bookingId, amountEGP, phone, name, email) {
   if (!PAYMOB_API_KEY) return 'https://mock-payment-link.com';
@@ -146,23 +144,23 @@ export async function generatePaymentLink(bookingId, amountEGP, phone, name, ema
   try {
     const amountCents = Math.round(amountEGP * 100);
     
-    // 1. Auth
+    
     const authRes = await axios.post('https://accept.paymob.com/api/auth/tokens', {
       api_key: PAYMOB_API_KEY
     });
     const token = authRes.data.token;
 
-    // 2. Order
+    
     const orderRes = await axios.post('https://accept.paymob.com/api/ecommerce/orders', {
       auth_token: token,
       delivery_needed: "false",
       amount_cents: amountCents.toString(),
       currency: "EGP",
-      merchant_order_id: `${bookingId}-${Date.now()}` // Must be unique
+      merchant_order_id: `${bookingId}-${Date.now()}` 
     });
     const orderId = orderRes.data.id;
 
-    // 3. Payment Key
+    
     const paymentKeyRes = await axios.post('https://accept.paymob.com/api/acceptance/payment_keys', {
       auth_token: token,
       amount_cents: amountCents.toString(),
@@ -188,23 +186,22 @@ export async function generatePaymentLink(bookingId, amountEGP, phone, name, ema
     });
     const paymentToken = paymentKeyRes.data.token;
 
-    // 4. Pay (Wallet)
+    
     const payRes = await axios.post('https://accept.paymob.com/api/acceptance/payments/pay', {
       source: {
-        identifier: phone, // Vodafone Cash number
+        identifier: phone, 
         subtype: "WALLET"
       },
       payment_token: paymentToken
     });
     
-    return payRes.data.redirect_url; // Send this to user
+    return payRes.data.redirect_url; 
   } catch (err) {
     console.error('Paymob error:', err.response?.data || err.message);
     return 'https://mock-payment-link.com?error=true';
   }
 }
 
-// Email setup
 const transporter = process.env.SMTP_USER ? nodemailer.createTransport({
   service: 'gmail',
   auth: {

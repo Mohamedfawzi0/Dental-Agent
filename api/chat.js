@@ -3,20 +3,16 @@ import Groq from 'groq-sdk';
 import { isSlotAvailable, getAvailableSlotsForDate, createBooking, getDailyBookingCount } from './supabase.js';
 import { sendConfirmationEmail } from './email.js';
 
-/**
- * Normalizes any time string into HH:MM 24-hour format.
- * Examples: "2pm" → "14:00", "2:00 PM" → "14:00", "9:00" → "09:00"
- */
 function normalizeTime(timeStr) {
   if (!timeStr) return timeStr;
   let t = timeStr.trim();
 
-  // Already in HH:MM 24-hour format
+  
   if (/^\d{2}:\d{2}$/.test(t)) return t;
 
-  // Match patterns like "2pm", "2 PM", "2:00pm", "2:00 PM", "10:00 AM"
+  
   const match = t.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM|am|pm|a\.m\.|p\.m\.)?$/i);
-  if (!match) return t; // Can't parse — return as-is
+  if (!match) return t; 
 
   let hours = parseInt(match[1], 10);
   const minutes = match[2] ? parseInt(match[2], 10) : 0;
@@ -35,11 +31,11 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  // Get multiple keys from env (comma separated) or fallback to a single key
+  
   const keysString = process.env.GROQ_API_KEYS || process.env.GROQ_API_KEY || '';
   const apiKeys = keysString.split(',').map(k => k.trim()).filter(k => k);
   
-  // Pick a random key to distribute the load and avoid rate limits
+  
   const randomKey = apiKeys.length > 0 ? apiKeys[Math.floor(Math.random() * apiKeys.length)] : '';
   
   const groq = new Groq({ apiKey: randomKey });
@@ -125,7 +121,7 @@ LANGUAGE HANDLING
 - Maintain a professional and courteous tone at all times.`;
 
   try {
-    // Keep a larger history of messages (last 50) for better context
+    
     const recentMessages = messages.slice(-50);
 
     const groqMessages = [
@@ -145,7 +141,7 @@ LANGUAGE HANDLING
     
     const reply = response.choices[0]?.message?.content || 'Sorry, something went wrong. Please try again.';
     
-    // Extract structured data if present
+    
     let extractedData = null;
     let bookingData = null;
     
@@ -159,14 +155,14 @@ LANGUAGE HANDLING
     
     let cleanReply = reply.replace(/<!--JSON_DATA:.*?-->/s, '').trim();
 
-    // =============================================
-    // PHASE 1: CHECK DAY — suggest available slots
-    // =============================================
+    
+    
+    
     if (bookingData && bookingData.intent === 'check_day' && bookingData.date) {
       const availableSlots = await getAvailableSlotsForDate(bookingData.date);
       
       if (availableSlots.length === 0) {
-        // No available slots — ask AI to inform patient
+        
         const retryMessages = [
           ...messages,
           { role: 'assistant', content: cleanReply },
@@ -195,7 +191,7 @@ LANGUAGE HANDLING
           availableSlots: []
         });
       } else {
-        // We have available slots — tell the AI to present them
+        
         const slotList = availableSlots.map(s => s.time).join(', ');
         const slotCount = availableSlots.length;
         
@@ -229,18 +225,18 @@ LANGUAGE HANDLING
       }
     }
 
-    // =============================================
-    // PHASE 2: BOOKING — patient selected a time
-    // =============================================
+    
+    
+    
     if (bookingData && bookingData.intent === 'booking' && bookingData.date && bookingData.time) {
-      // Normalize time to HH:MM 24-hour format
+      
       const normalizedTime = normalizeTime(bookingData.time);
 
-      // 1. Check Availability via Supabase
+      
       const isAvailable = await isSlotAvailable(bookingData.date, normalizedTime);
         
       if (!isAvailable) {
-        // Slot is taken! Get fresh alternatives
+        
         const availableSlots = await getAvailableSlotsForDate(bookingData.date);
         
         if (availableSlots.length === 0) {
@@ -296,12 +292,12 @@ LANGUAGE HANDLING
           });
         }
       } else if (bookingData.name && bookingData.phone && bookingData.email) {
-        // 2. Confirm Booking
+        
         const dailyCount = await getDailyBookingCount(bookingData.date);
         const sequenceNum = dailyCount + 1;
         const booking_id = `CLN-${bookingData.date}-${sequenceNum.toString().padStart(3, '0')}`;
 
-        // Save Booking Row
+        
         await createBooking({
           booking_id,
           name: bookingData.name,
@@ -312,7 +308,7 @@ LANGUAGE HANDLING
           reason: bookingData.reason || ''
         });
 
-        // Send confirmation email
+        
         if (bookingData.email) {
           await sendConfirmationEmail(
             bookingData.email,
@@ -324,7 +320,7 @@ LANGUAGE HANDLING
           );
         }
 
-        // Inform user
+        
         const appendText = `\n\nYour appointment has been successfully confirmed! Your Booking ID is (${booking_id}).\nDate: ${bookingData.date} | Time: ${normalizedTime}\nA confirmation email will be sent to (${bookingData.email}) shortly. We look forward to seeing you!`;
         cleanReply += appendText;
       }

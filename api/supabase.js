@@ -9,37 +9,27 @@ if (!supabaseUrl || !supabaseKey) {
 
 export const supabase = createClient(supabaseUrl || 'https://mock.supabase.co', supabaseKey || 'mock-key');
 
-// =============================================
-// CLINIC SCHEDULE CONFIG
-// =============================================
-// Dynamic schedule — no need for a 'slots' table.
-// Available times = clinic hours minus already-booked times.
-
 const CLINIC_SCHEDULE = {
-  // Working hours per day of week (0=Sunday, 6=Saturday)
-  // null means the clinic is closed on that day
+  
+  
   days: {
-    0: null,                                        // Sunday — closed
-    1: { start: '09:00', end: '17:00', break_start: '13:00', break_end: '14:00' }, // Monday
-    2: { start: '09:00', end: '17:00', break_start: '13:00', break_end: '14:00' }, // Tuesday
-    3: { start: '09:00', end: '17:00', break_start: '13:00', break_end: '14:00' }, // Wednesday
-    4: { start: '09:00', end: '17:00', break_start: '13:00', break_end: '14:00' }, // Thursday
-    5: { start: '09:00', end: '17:00', break_start: '13:00', break_end: '14:00' }, // Friday
-    6: { start: '10:00', end: '14:00', break_start: null, break_end: null },       // Saturday (half day)
+    0: null,                                        
+    1: { start: '09:00', end: '17:00', break_start: '13:00', break_end: '14:00' }, 
+    2: { start: '09:00', end: '17:00', break_start: '13:00', break_end: '14:00' }, 
+    3: { start: '09:00', end: '17:00', break_start: '13:00', break_end: '14:00' }, 
+    4: { start: '09:00', end: '17:00', break_start: '13:00', break_end: '14:00' }, 
+    5: { start: '09:00', end: '17:00', break_start: '13:00', break_end: '14:00' }, 
+    6: { start: '10:00', end: '14:00', break_start: null, break_end: null },       
   },
-  appointment_duration_minutes: 60, // each appointment is 1 hour
+  appointment_duration_minutes: 60, 
 };
 
-/**
- * Generate all possible time slots for a given date based on clinic schedule.
- * Returns an array of time strings like ["09:00", "10:00", "11:00", ...]
- */
 function generateTimeSlotsForDate(dateStr) {
   const date = new Date(dateStr + 'T00:00:00');
   const dayOfWeek = date.getDay();
   const daySchedule = CLINIC_SCHEDULE.days[dayOfWeek];
 
-  // Clinic is closed on this day
+  
   if (!daySchedule) return [];
 
   const slots = [];
@@ -47,10 +37,10 @@ function generateTimeSlotsForDate(dateStr) {
   const [endH, endM] = daySchedule.end.split(':').map(Number);
   const duration = CLINIC_SCHEDULE.appointment_duration_minutes;
 
-  let current = startH * 60 + startM; // current time in minutes
+  let current = startH * 60 + startM; 
   const endMinutes = endH * 60 + endM;
 
-  // Parse break times if they exist
+  
   let breakStart = null;
   let breakEnd = null;
   if (daySchedule.break_start && daySchedule.break_end) {
@@ -61,7 +51,7 @@ function generateTimeSlotsForDate(dateStr) {
   }
 
   while (current + duration <= endMinutes) {
-    // Skip if this slot falls within the break
+    
     if (breakStart !== null && current >= breakStart && current < breakEnd) {
       current += duration;
       continue;
@@ -76,13 +66,6 @@ function generateTimeSlotsForDate(dateStr) {
   return slots;
 }
 
-// =============================================
-// DYNAMIC AVAILABILITY (no slots table needed)
-// =============================================
-
-/**
- * Get booked times for a specific date from the bookings table.
- */
 async function getBookedTimesForDate(date) {
   const { data, error } = await supabase
     .from('bookings')
@@ -97,17 +80,13 @@ async function getBookedTimesForDate(date) {
   return (data || []).map(b => b.time);
 }
 
-/**
- * Get up to `limit` available time slots for a given date.
- * Dynamically calculates: clinic hours - booked times = available.
- */
 export async function getAvailableSlotsForDate(date, limit = 3) {
-  // Auto-cleanup: Delete bookings where the date has passed
+  
   const today = new Date().toISOString().split('T')[0];
   await supabase.from('bookings').delete().lt('date', today);
 
   const allSlots = generateTimeSlotsForDate(date);
-  if (allSlots.length === 0) return []; // clinic closed
+  if (allSlots.length === 0) return []; 
 
   const bookedTimes = await getBookedTimesForDate(date);
   const available = allSlots
@@ -118,15 +97,12 @@ export async function getAvailableSlotsForDate(date, limit = 3) {
   return available;
 }
 
-/**
- * Check if a specific date+time is available (not booked).
- */
 export async function isSlotAvailable(date, time) {
-  // First check if this time is valid in the clinic schedule
+  
   const allSlots = generateTimeSlotsForDate(date);
   if (!allSlots.includes(time)) return false;
 
-  // Then check if it's already booked
+  
   const { data, error } = await supabase
     .from('bookings')
     .select('id')
@@ -142,17 +118,10 @@ export async function isSlotAvailable(date, time) {
   return !data || data.length === 0;
 }
 
-/**
- * Get ALL available slots for a date (no limit) — used by admin.
- */
 export async function getAllAvailableSlotsForDate(date) {
   return getAvailableSlotsForDate(date, 100);
 }
 
-/**
- * Get the full schedule for a date — all slots with their status.
- * Used by the admin panel.
- */
 export async function getFullScheduleForDate(date) {
   const allSlots = generateTimeSlotsForDate(date);
   if (allSlots.length === 0) return { closed: true, slots: [] };
@@ -167,16 +136,9 @@ export async function getFullScheduleForDate(date) {
   return { closed: false, slots };
 }
 
-/**
- * Export clinic schedule config for the admin panel.
- */
 export function getClinicSchedule() {
   return CLINIC_SCHEDULE;
 }
-
-// =============================================
-// BOOKING OPERATIONS (uses 'bookings' table)
-// =============================================
 
 export async function getBookingById(id) {
   const { data, error } = await supabase
@@ -233,10 +195,8 @@ export async function getDailyBookingCount(date) {
   return count || 0;
 }
 
-// --- ADMIN BOOKING OPERATIONS ---
-
 export async function getAllBookings() {
-  // Auto-cleanup: Delete bookings where the date has passed
+  
   const today = new Date().toISOString().split('T')[0];
   await supabase.from('bookings').delete().lt('date', today);
 
@@ -254,14 +214,14 @@ export async function getAllBookings() {
 }
 
 export async function updateAdminBooking(id, updateData) {
-  // Get current booking to detect date/time changes
+  
   const currentBooking = await getBookingById(id);
   if (!currentBooking) return { error: 'Booking not found' };
 
   const dateChanged = updateData.date && updateData.date !== currentBooking.date;
   const timeChanged = updateData.time && updateData.time !== currentBooking.time;
 
-  // If date or time changed, check the new slot is available
+  
   if (dateChanged || timeChanged) {
     const newDate = updateData.date || currentBooking.date;
     const newTime = updateData.time || currentBooking.time;

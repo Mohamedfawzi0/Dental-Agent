@@ -1,10 +1,7 @@
-// ============================================
-// ClearSmile Admin Dashboard
-// Auth + Bookings + Slot Management
-// ============================================
+
 
 document.addEventListener('DOMContentLoaded', () => {
-  // ---- DOM References ----
+  
   const loginOverlay = document.getElementById('login-overlay');
   const dashboard = document.getElementById('admin-dashboard');
   const loginForm = document.getElementById('login-form');
@@ -34,9 +31,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let allBookings = [];
   let allSlots = [];
 
-  // =============================================
-  // AUTH
-  // =============================================
+  
+  
+  
   function getToken() {
     return localStorage.getItem('admin_token');
   }
@@ -99,7 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Login form
+  
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     loginError.textContent = '';
@@ -132,16 +129,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Logout
+  
   logoutBtn.addEventListener('click', () => {
     clearToken();
     showLogin();
     loginForm.reset();
   });
 
-  // =============================================
-  // TABS
-  // =============================================
+  
+  
+  
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -155,9 +152,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // =============================================
-  // BOOKINGS
-  // =============================================
+  
+  
+  
   const fetchBookings = async () => {
     try {
       tbody.innerHTML = loadingRow(7);
@@ -240,11 +237,11 @@ document.addEventListener('DOMContentLoaded', () => {
     renderBookings(filtered);
   };
 
-  // Search & Sort Listeners
+  
   searchInput.addEventListener('input', applyFiltersAndSort);
   if (sortSelect) sortSelect.addEventListener('change', applyFiltersAndSort);
 
-  // Refresh
+  
   refreshBtn.addEventListener('click', () => {
     const activeTab = document.querySelector('.tab-btn.active');
     if (activeTab && activeTab.dataset.tab === 'slots') {
@@ -254,9 +251,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // =============================================
-  // EDIT BOOKING MODAL
-  // =============================================
+  
+  
+  
   window.openEditModal = (id) => {
     const booking = allBookings.find(b => b.id == id);
     if (!booking) return;
@@ -319,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Delete booking
+  
   window.deleteBooking = async (id) => {
     if (!confirm("Are you sure you want to delete this appointment? This cannot be undone.")) return;
 
@@ -335,9 +332,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // =============================================
-  // SLOTS MANAGEMENT
-  // =============================================
+  
+  
+  
   const fetchSlots = async () => {
     try {
       slotsTbody.innerHTML = loadingRow(5);
@@ -387,24 +384,24 @@ document.addEventListener('DOMContentLoaded', () => {
     availableSlotsEl.textContent = slots.filter(s => !s.is_booked).length;
   };
 
-  // Slot filter
+  
   slotFilterDate.addEventListener('change', fetchSlots);
   clearFilterBtn.addEventListener('click', () => {
     slotFilterDate.value = '';
     fetchSlots();
   });
 
-  // Add Slot Modal (Disabled for dynamic schedule)
+  
   addSlotBtn.style.display = 'none';
 
-  // Delete slot (Disabled for dynamic schedule)
+  
   window.deleteSlot = async (id) => {
     alert("Slots are managed dynamically based on clinic hours. You cannot delete individual slots.");
   };
 
-  // =============================================
-  // UTILITIES
-  // =============================================
+  
+  
+  
   function loadingRow(cols) {
     return `<tr><td colspan="${cols}" class="loading-cell"><div class="spinner"></div><p>Loading...</p></td></tr>`;
   }
@@ -413,6 +410,6 @@ document.addEventListener('DOMContentLoaded', () => {
     tbodyEl.innerHTML = `<tr><td colspan="${cols}" class="error-cell"><i class="ri-error-warning-line"></i> ${msg}</td></tr>`;
   }
 
-  // ---- Boot ----
+  
   checkAuth();
 });

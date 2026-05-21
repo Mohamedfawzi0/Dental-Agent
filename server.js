@@ -13,12 +13,8 @@ app.use(express.json());
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Serve static files from public directory
 app.use(express.static(path.join(__dirname, 'public')));
 
-// =============================================
-// AUTH UTILITIES (stateless JWT-like tokens)
-// =============================================
 const SESSION_SECRET = process.env.SESSION_SECRET || 'clearsmile-default-secret';
 
 function generateToken(username) {
@@ -55,9 +51,6 @@ function requireAuth(req, res, next) {
   next();
 }
 
-// =============================================
-// AUTH ROUTES
-// =============================================
 app.post('/api/admin/login', (req, res) => {
   const { username, password } = req.body;
   const validUser = process.env.ADMIN_USER || 'admin';
@@ -75,16 +68,10 @@ app.get('/api/admin/verify', requireAuth, (req, res) => {
   res.json({ success: true, user: req.user.username });
 });
 
-// =============================================
-// CHAT ROUTE (public)
-// =============================================
 app.post('/api/chat', (req, res) => {
   handler(req, res);
 });
 
-// =============================================
-// IMPORTS
-// =============================================
 import {
   isSlotAvailable,
   getAvailableSlotsForDate,
@@ -98,11 +85,6 @@ import {
 import { generatePaymentLink } from './api/services.js';
 import { sendConfirmationEmail } from './api/email.js';
 
-// =============================================
-// WEBHOOK ROUTES (public)
-// =============================================
-
-// WORKFLOW 1: Check Availability
 app.post('/webhook/check-availability', async (req, res) => {
   try {
     const { date, time } = req.body;
@@ -129,23 +111,22 @@ app.post('/webhook/check-availability', async (req, res) => {
   }
 });
 
-// WORKFLOW 2: Confirm Booking (Immediate)
 app.post('/webhook/create-booking', async (req, res) => {
   try {
     const { name, phone, email, date, time, reason } = req.body;
 
-    // 1. Double check slot status
+    
     const isAvailable = await isSlotAvailable(date, time);
     if (!isAvailable) {
       return res.status(400).json({ error: "Slot is no longer available" });
     }
 
-    // 2. Generate booking_id
+    
     const random4 = Math.floor(1000 + Math.random() * 9000);
     const dateFormatted = date.replace(/-/g, '');
     const booking_id = `CLN-${dateFormatted}-${random4}`;
 
-    // 3. Add new row to Bookings
+    
     await createBooking({
       booking_id,
       name,
@@ -159,7 +140,7 @@ app.post('/webhook/create-booking', async (req, res) => {
       created_at: new Date().toISOString()
     });
 
-    // 5. Send Confirmation Email
+    
     let emailSent = false;
     if (email) {
       emailSent = await sendConfirmationEmail(email, name, booking_id, date, time, reason || 'Dental Service');
@@ -177,7 +158,6 @@ app.post('/webhook/create-booking', async (req, res) => {
   }
 });
 
-// WORKFLOW 3: Payment Confirmation + Gmail
 app.post('/webhook/payment-confirm', async (req, res) => {
   try {
     let obj = null;
@@ -214,11 +194,6 @@ app.post('/webhook/payment-confirm', async (req, res) => {
   }
 });
 
-// =============================================
-// ADMIN ROUTES (all protected)
-// =============================================
-
-// --- Bookings ---
 app.get('/api/admin/bookings', requireAuth, async (req, res) => {
   try {
     const bookings = await getAllBookings();
@@ -264,7 +239,6 @@ app.delete('/api/admin/bookings/:id', requireAuth, async (req, res) => {
   }
 });
 
-// --- Schedule ---
 app.get('/api/admin/schedule', requireAuth, async (req, res) => {
   try {
     const dateFilter = req.query.date || new Date().toISOString().split('T')[0];
@@ -276,14 +250,10 @@ app.get('/api/admin/schedule', requireAuth, async (req, res) => {
   }
 });
 
-// Health check (Railway / uptime monitors)
 app.get('/health', (req, res) => {
   res.status(200).json({ ok: true });
 });
 
-// =============================================
-// FALLBACK (SPA — patient chat; admin is /admin.html)
-// =============================================
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
@@ -291,8 +261,6 @@ app.use((req, res) => {
 const PORT = process.env.PORT || 3000;
 const HOST = '0.0.0.0';
 
-// Standalone server: local dev, Railway, Render, etc.
-// Vercel imports this module without calling listen()
 if (!process.env.VERCEL) {
   app.listen(PORT, HOST, () => {
     console.log(`🦷 Dental Receptionist listening on http://${HOST}:${PORT}`);

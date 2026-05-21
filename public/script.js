@@ -1,7 +1,4 @@
-// ============================================
-// ClearSmile Dental Clinic - AI Receptionist
-// Next-Gen UI Application Logic
-// ============================================
+
 
 const DOM = {
   chatMessages: document.getElementById('chat-messages'),
@@ -19,15 +16,12 @@ const DOM = {
   topBarAvatar: document.getElementById('top-bar-avatar')
 };
 
-// State
 let conversationHistory = [];
 let isLoading = false;
 let isDarkMode = localStorage.getItem('theme') === 'dark';
 
-// Audio Sounds
 const sendSound = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAB/f39/f39/fw==');
-const receiveSound = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAB/f39/f39/fw=='); // placeholders to avoid errors, browser will just play silent pop if real audio not provided, we will use a small generic beep.
-// For a better effect without external files, we can use Web Audio API.
+const receiveSound = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAB/f39/f39/fw=='); 
 
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 function playBeep(type) {
@@ -57,12 +51,11 @@ function playBeep(type) {
   }
 }
 
-// ---- Initialization ----
 function init() {
   setupTheme();
   setupEventListeners();
   initLottie();
-  clearChat(); // Initialize welcome screen
+  clearChat(); 
   DOM.messageInput.focus();
 }
 
@@ -90,7 +83,7 @@ function setupTheme() {
 }
 
 function initLottie() {
-  // Animations removed in favor of static bot-avatar image
+  
 }
 
 function setupEventListeners() {
@@ -129,7 +122,6 @@ function setupEventListeners() {
   DOM.downloadTicketBtn.addEventListener('click', downloadTicket);
 }
 
-// ---- Navigation Actions ----
 function handleNavAction(btn) {
   const action = btn.dataset.action;
   
@@ -144,7 +136,6 @@ function handleNavAction(btn) {
   }
 }
 
-// ---- Chat Functions ----
 function handleSend() {
   const text = DOM.messageInput.value.trim();
   if (!text || isLoading) return;
@@ -244,12 +235,12 @@ async function fetchReply() {
     appendMessage('assistant', reply);
     conversationHistory.push({ role: 'assistant', content: reply });
 
-    // Check if AI is asking for a reason/service, inject interactive cards
+    
     if (reply.toLowerCase().includes('reason') || reply.toLowerCase().includes('service')) {
       injectServiceCards();
     }
 
-    // Inject time slot picker if available slots were returned
+    
     if (data.availableSlots && data.availableSlots.length > 0) {
       injectTimeSlotCards(data.availableSlots);
     }
@@ -263,7 +254,6 @@ async function fetchReply() {
   }
 }
 
-// --- Interactive Widgets ---
 function injectServiceCards() {
   const container = document.createElement('div');
   container.className = 'service-cards-container';
@@ -288,7 +278,6 @@ function injectServiceCards() {
   scrollToBottom();
 }
 
-// --- Time Slot Picker Widget ---
 function injectTimeSlotCards(slots) {
   const container = document.createElement('div');
   container.className = 'time-slots-container';
@@ -307,7 +296,7 @@ function injectTimeSlotCards(slots) {
     card.className = 'time-slot-card';
     card.style.animationDelay = `${index * 0.1}s`;
     
-    // Format time for display (e.g., "14:00" -> "2:00 PM")
+    
     const displayTime = formatTime24to12(slot.time);
     
     card.innerHTML = `
@@ -317,7 +306,7 @@ function injectTimeSlotCards(slots) {
     `;
     
     card.onclick = () => {
-      // Disable all slot cards after selection
+      
       container.querySelectorAll('.time-slot-card').forEach(c => {
         c.disabled = true;
         c.classList.add('disabled');
@@ -341,9 +330,8 @@ function formatTime24to12(time24) {
   return `${hours12}:${minutes.toString().padStart(2, '0')} ${period}`;
 }
 
-// --- Boarding Pass & Confetti ---
 function showBoardingPass(bookingData, replyText) {
-  // Fire confetti
+  
   confetti({
     particleCount: 150,
     spread: 70,
@@ -351,7 +339,7 @@ function showBoardingPass(bookingData, replyText) {
     colors: ['#0284c7', '#38bdf8', '#10b981', '#f59e0b']
   });
 
-  // Extract ID from reply text if possible
+  
   const idMatch = replyText.match(/CLN-\d+-\d+/);
   const bookingId = idMatch ? idMatch[0] : 'CLN-PENDING';
 
@@ -388,15 +376,15 @@ function downloadTicket() {
   const actions = document.querySelector('.ticket-actions');
   const originalDisplay = actions.style.display;
   
-  // Hide buttons so they don't show up in the image
+  
   actions.style.display = 'none';
 
-  // Use html2canvas to take a snapshot of the ticket
+  
   html2canvas(ticketElement, {
-    backgroundColor: null, // Transparent to keep the ticket's rounded corners and styling
-    scale: 2 // Higher resolution
+    backgroundColor: null, 
+    scale: 2 
   }).then(canvas => {
-    actions.style.display = originalDisplay; // Restore buttons
+    actions.style.display = originalDisplay; 
 
     const link = document.createElement('a');
     link.download = `ClearSmile-Ticket-${new Date().getTime()}.png`;
@@ -408,7 +396,6 @@ function downloadTicket() {
   });
 }
 
-// ---- Utilities ----
 function scrollToBottom() {
   DOM.chatArea.scrollTo({ top: DOM.chatArea.scrollHeight, behavior: 'smooth' });
 }
@@ -440,11 +427,10 @@ function clearChat() {
   `;
   DOM.chatMessages.appendChild(welcome);
 
-  // Lottie init removed
+  
 
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('btn-new-chat').classList.add('active');
 }
 
-// Boot
 document.addEventListener('DOMContentLoaded', init);

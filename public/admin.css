@@ -1,7 +1,4 @@
-/* ============================================
-   ClearSmile Admin Dashboard
-   Ultra-Premium Glassmorphism Theme (Light Mode)
-   ============================================ */
+
 
 :root {
   --primary: #0d9488;
@@ -48,7 +45,6 @@ body {
   position: relative;
 }
 
-/* Background Blobs */
 .blob {
   position: fixed;
   border-radius: 50%;
@@ -73,9 +69,6 @@ body {
   100% { transform: translate(50px, 50px); }
 }
 
-/* ============================================
-   LOGIN OVERLAY
-   ============================================ */
 .login-overlay {
   position: fixed;
   inset: 0;
@@ -181,9 +174,6 @@ body {
   justify-content: center;
 }
 
-/* ============================================
-   ADMIN LAYOUT
-   ============================================ */
 .admin-container {
   max-width: 1200px;
   margin: 0 auto;
@@ -208,9 +198,6 @@ body {
 
 .header-actions { display: flex; gap: 0.75rem; align-items: center; }
 
-/* ============================================
-   TABS
-   ============================================ */
 .admin-tabs {
   display: flex;
   gap: 0.5rem;
@@ -249,9 +236,6 @@ body {
   box-shadow: 0 4px 15px var(--primary-glow);
 }
 
-/* ============================================
-   BUTTONS
-   ============================================ */
 .btn {
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
@@ -323,9 +307,6 @@ body {
   transform: translateY(-1px);
 }
 
-/* ============================================
-   DASHBOARD STATS
-   ============================================ */
 .dashboard-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -369,9 +350,6 @@ body {
   color: var(--text-main);
 }
 
-/* ============================================
-   PANELS & TABLES
-   ============================================ */
 .bookings-panel {
   background: var(--glass-solid);
   backdrop-filter: blur(12px);
@@ -472,7 +450,6 @@ body {
   font-weight: 500;
 }
 
-/* Status badges */
 .status-badge {
   padding: 0.25rem 0.75rem;
   border-radius: 1rem;
@@ -495,7 +472,6 @@ body {
   font-size: 1.1rem;
 }
 
-/* Table states */
 .loading-cell {
   text-align: center;
   padding: 3rem !important;
@@ -524,9 +500,6 @@ body {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ============================================
-   MODALS
-   ============================================ */
 .modal-overlay {
   position: fixed; inset: 0;
   background: rgba(0,0,0,0.3);
@@ -610,17 +583,11 @@ body {
   margin-top: 0.5rem;
 }
 
-/* ============================================
-   SCROLLBAR
-   ============================================ */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: rgba(0,0,0,0.02); }
 ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.25); }
 
-/* ============================================
-   RESPONSIVE
-   ============================================ */
 @media (max-width: 768px) {
   .admin-container { padding: 1rem; }
   .admin-header { flex-direction: column; gap: 1rem; align-items: flex-start; }
